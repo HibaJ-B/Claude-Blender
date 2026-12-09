@@ -249,14 +249,14 @@ function loadPano(id){
  im.onload=()=>{if(cur.id!==id)return;if(!tex)tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);ready=true;$('#load').hidden=true;yaw=0;pitch=0;draw()};
- im.onerror=()=>{$('#load').textContent='This 360° view could not load — try Photo.'};
+ im.onerror=()=>{$('#load').textContent='The 360° view of this room is still rendering — try Photo.'};
  im.src='renders/'+id+'_pano.jpg';
 }
 function show(){
  const st=$('#still');
  $('#b360').setAttribute('aria-pressed',mode==='360');$('#bphoto').setAttribute('aria-pressed',mode==='photo');$('#bvr').setAttribute('aria-pressed',vr);
  $('#stage').classList.toggle('vrsplit',vr&&mode==='360');
- if(mode==='photo'||!gl){cv.hidden=true;st.hidden=false;$('#hint').hidden=true;$('#load').hidden=true;st.src='renders/'+cur.id+'_still.jpg';st.alt=cur.n+' — rendered view'}
+ if(mode==='photo'||!gl){cv.hidden=true;st.hidden=false;st.onerror=()=>{st.hidden=true;$('#load').hidden=false;$('#load').textContent='This room is still rendering — check back soon.'};$('#hint').hidden=true;$('#load').hidden=true;st.src='renders/'+cur.id+'_still.jpg';st.alt=cur.n+' — rendered view'}
  else{cv.hidden=false;st.hidden=true;$('#hint').hidden=false;if(!ready||cv.dataset.id!==cur.id){cv.dataset.id=cur.id;loadPano(cur.id)}else draw()}
 }
 function pick(id,push){

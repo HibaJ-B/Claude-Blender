@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maia Villa Interiors</title>
+<meta name="claude:search" content="A virtual tour of a luxury villa interior design across four floors. A simplified 3D model of the stacked floors can be turned by dragging; clicking a room opens its photoreal render or a drag-to-look 360° panorama, with a split-screen headset (VR) mode. Each room lists the real VIP Home Gallery furniture and art used, with product photos, prices and shop links. Dark espresso and champagne-gold styling, like a developer's show-villa brochure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, formal, show-villa concierge — few hues, fine detail, air.
+   IDEA: a developer's sales-gallery model: an exploded stack of the floors you pick a room from, beside its photograph.
+   PICTURE: the turnable 3D floor stack and the live room view, side by side.
+   COLOUR and TYPE: espresso ground, champagne-gold accent, travertine ink; Marcellus titles + Manrope.
+   LAYOUT: title row; model | viewer; then room notes and the shop pieces as photo cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ede4,#14100c);--panel:light-dark(#fffaf3,#1d1712);--ink:light-dark(#2a2018,#efe6d8);
+--mute:light-dark(#6f6254,#a89a88);--line:light-dark(#e2d7c7,#3a2f25);--gold:light-dark(#8e6a30,#cfaa6c);--deep:#14100c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
+h1{font-size:clamp(32px,4.6vw,52px)}
+.sub{color:var(--mute);margin:.4em 0 0}
+.floors{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:0 16px;border-radius:999px}
+.floors button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);gap:12px}
+.model,.stage{position:relative;background:var(--deep);border-radius:6px;overflow:hidden}
+.model{min-height:420px}
+.model canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.model canvas:active{cursor:grabbing}
+.mcap{position:absolute;left:12px;right:12px;bottom:10px;color:#a89a88;font-size:13px;pointer-events:none}
+.stage{aspect-ratio:16/10}
+.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage img{object-fit:cover}
+.stage canvas{cursor:grab;touch-action:none}.stage canvas:active{cursor:grabbing}
+.hint{position:absolute;left:12px;bottom:12px;color:#efe6d8;background:#000a;padding:6px 12px;border-radius:999px;font-size:13px;pointer-events:none;transition:opacity .6s}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#cfaa6c;font-size:14px;background:#14100c}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tools button{background:#14100ccc;color:#efe6d8;border-color:#ffffff33;font-size:14px;padding:0 14px}
+.tools button[aria-pressed=true]{background:#cfaa6c;color:#14100c;border-color:#cfaa6c}
+.vrsplit::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#000}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}
+.chips button{flex:none;font-size:15px}
+.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);margin-top:28px}
+.info h2{font-size:clamp(28px,3.4vw,40px)}
+.where{color:var(--gold);font-size:14px;margin:0 0 .6em}
+.notes p{max-width:62ch}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sw span{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px}
+.sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid #0002}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.tot b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot span{color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#2a2018}
+.card div{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{font:500 14px/1.35 Manrope,system-ui,sans-serif}
+.card p{margin:0;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.card p b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card a{margin-top:auto;padding-top:6px;color:var(--gold);font-size:13px}
+.concept{border-top:1px solid var(--line);margin-top:40px}
+.concept .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin-top:18px}
+.concept h3{font-size:22px;margin-bottom:.3em}
+.concept p{color:var(--mute);margin:0;font-size:15px}
+.concept .fine{color:var(--mute);font-size:13px;max-width:90ch;margin-top:28px}
+a{color:var(--gold)}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.model{min-height:340px}.info{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stage{aspect-ratio:4/3}.tools button{min-height:40px;padding:0 10px;font-size:13px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Maia Villa — interior design</h1>
+    <p class="sub">Elysian Mansions, Tilal Al Ghaf · Type 01 · Desert Modern Luxe, furnished from VIP Home Gallery</p>
+  </div>
+  <div class="floors" id="floors" role="group" aria-label="Floor"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="top">
+    <div class="model" id="model">
+      <canvas id="mc" aria-label="Simplified 3D model of the four floors. Drag to turn; click a gold room to open it."></canvas>
+      <div class="mcap">Drag to turn · click a gold room</div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="360 degree room view, drag to look around"></canvas>
+      <img id="still" alt="" hidden>
+      <div class="load" id="load">Loading room…</div>
+      <div class="hint" id="hint">Drag to look around · scroll or pinch to zoom</div>
+      <div class="tools">
+        <button id="bphoto" aria-pressed="true">Photo</button>
+        <button id="b360" aria-pressed="false">360°</button>
+        <button id="bvr" aria-pressed="false">VR headset</button>
+        <button id="bfs">Fullscreen</button>
+      </div>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Room"></div>
+
+  <section class="info">
+    <div class="notes">
+      <p class="where" id="where"></p>
+      <h2 id="rname"></h2>
+      <p id="rnote"></p>
+      <div class="sw" id="sw"></div>
+    </div>
+    <div>
+      <div class="tot"><span>VIP Home Gallery pieces in this room</span><b id="total"></b></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="concept">
+    <h2 style="font-size:clamp(26px,3vw,36px);margin-top:32px">The concept: Desert Modern Luxe</h2>
+    <div class="grid">
+      <div><h3>Stone &amp; light</h3><p>Calacatta Oro floors in 1.2 m slabs, travertine feature walls and limewashed plaster, washed by concealed warm LED coves.</p></div>
+      <div><h3>Warm timber</h3><p>Fluted walnut media walls, sideboards and closets; smoked oak underfoot in the bedrooms for a softer, quieter mood.</p></div>
+      <div><h3>Gilded accents</h3><p>Champagne-gold ring chandeliers, brass trims and VIP's stainless-steel sculptures as the jewellery of each room.</p></div>
+      <div><h3>Soft luxury</h3><p>Ivory bouclé, emerald and midnight velvets, cognac leather — curved sculptural seating for the entertaining rooms.</p></div>
+    </div>
+    <p class="fine">Room renders are computer-generated in Blender (Cycles) from the architect's GA plans; the 3D model above is a simplified massing of the main rooms, not to scale. Product photos, names, prices and links are VIP Home Gallery's own (viphomegallery.ae, prices as listed on 9 December 2026, before any sale codes). In the renders each piece is modelled from the shop's description at standard proportions, so finishes and sizes may differ from the real item: the photo card is the reference. Beds, kitchen, joinery and lighting are bespoke, not shop items. VR headset mode shows the panorama side by side for phone-in-headset viewers and turns by dragging (head tracking is not available in this page); the panorama files are standard 2:1 equirectangular images that open in any 360° viewer.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const SW={marble:['Calacatta Oro','#d6ccbd'],trav:['Travertine','#c4b096'],walnut:['Walnut','#4a2c19'],oak:['Smoked oak','#6e5236'],gold:['Champagne gold','#d4ae6f'],boucle:['Ivory bouclé','#ddd2bf'],emerald:['Emerald velvet','#0f4430'],blue:['Midnight velvet','#141c3c'],cognac:['Cognac leather','#7a3612'],onyx:['Honey onyx','#d99a4a'],nero:['Nero marquina','#141313'],taupe:['Taupe velvet','#6d5a4c']};
+const FLOORS=[['b','Basement'],['g','Ground floor'],['f','First floor'],['r','Roof']];
+const R=[
+ {id:'g_grand_foyer',f:'g',n:'Grand foyer',note:'A double-height entrance with a bronze pivot door, floating Calacatta stair with lit treads, and a glass-railed gallery above. A three-ring champagne-gold chandelier hangs over a walnut-and-onyx centre table carrying the Infinity Ribbon sculpture.',sw:['marble','trav','gold','onyx','boucle'],p:[['Infinity Ribbon Stainless Steel Large Sculpture',1,34999,'infinity-ribbon-stainless-steel-large-sculpture'],['Breccia Noir Marble Console',1,8999,'breccia-noir-marble-console'],['Echoes in the Embers — Modern Luxury Wallart',1,5999,'echoes-in-the-embers-modern-luxury-wallart'],['The Loaf Modern Upholstered Bench — White',1,6999,'the-loaf-modern-upholstered-bench-white']]},
+ {id:'g_formal_living',f:'g',n:'Formal living',note:'Floor-to-ceiling glazing on two sides opens to the pool terrace. A curved ivory bouclé sofa faces a travertine fireplace wall, with emerald velvet swivel chairs, an onyx wave coffee table and a two-ring gold chandelier.',sw:['marble','trav','boucle','emerald','onyx','gold'],p:[['Cloudscape 3-Seater Curved Sofa',1,12999,'the-cloudscape-3-seater-curved-sofa'],['Looma Swivel Lounge Chair (set of 2)',1,13999,'looma-lounge-chair-set-of-2'],['Thalassa Monolith Coffee Table',1,17999,'thalassa-monolith-coffee-table'],['Cube 01 — Honey Onyx Side Table',2,2999,'cube-01-honey-onyx-side-table'],['Palazzo Fluted Console',1,8999,'palazzo-fluted-console'],['Cellular Void Stainless Steel Sculpture — Champagne Gold',1,44999,'cellular-void-champagne-gold-stainless-steel-sculpture'],['Aurum Crust — Modern Luxury Wallart',1,11999,'aurum-crust-modern-luxury-wallart'],['Convergent Blue — Modern Luxury Wallart',1,13999,'convergent-blue-modern-luxury-wallart']]},
+ {id:'g_formal_dining',f:'g',n:'Formal dining',note:'A 12-seat oval marble table on twin pedestals under a cascade of opal globes. Taupe velvet side chairs with cognac host chairs, a fluted walnut sideboard and The Four Seasons art on the travertine wall.',sw:['marble','trav','taupe','cognac','walnut','gold'],p:[['Arco Oval Marble Dining Table (scaled to 3.4 m)',1,8499,'arco-oval-marble-dining-table-180-cm'],['Paloma Dining Chairs (set of 6)',2,14999,'paloma-dining-chairs-set-of-6'],['Vittoria Sideboard',1,17995,'vittoria-sideboard'],['The Four Seasons — Modern Luxury Wallart',1,19999,'the-four-seasons-modern-luxury-wallart'],['Tide and Ember — Modern Luxury Wallart',1,9999,'tide-and-ember-modern-luxury-wallart'],['Infinity Ribbon Stainless Steel Large Sculpture',1,34999,'infinity-ribbon-stainless-steel-large-sculpture']]},
+ {id:'g_kitchen',f:'g',n:'Show kitchen',note:'Full-height walnut tall units with brass pulls, a lit stone niche, and a Calacatta waterfall island with cognac-and-gold stools. Book-matched slab splash with a brushed-brass hood and floating lit shelf.',sw:['marble','walnut','cognac','gold'],p:[['Slate Tiered Glassware Vase Set',1,3299,'slate-tiered-glassware-vase-set'],['Egermann Amber Crystal Glass Vase',2,999,'egermann-amber-vase']]},
+ {id:'g_family_living',f:'g',n:'Family living',note:'The everyday lounge: a deep linen sectional facing a fluted walnut media wall with a floating Breccia ledge, the Emperador plinth table, a cognac club chair and garden views.',sw:['marble','walnut','boucle','cognac','nero'],p:[['Lino Classic 4-Seater Sofa',1,21999,'lino-classic-4-seater-sofa'],['The Emperador Plinth Coffee Table',1,11999,'the-emperador-plinth-coffee-table'],['Tan Haven Armchair (set of 2)',1,15999,'tan-haven-armchair-set-of-2'],['Willow Drum Side Table/Stool — Off White',1,2255,'willow-drum-side-table-stool-off-white'],['Milos Balloon Stainless Steel Large Sculpture',1,39999,'koons-ballon-stainless-steel-large-sculpture'],['The Obsidian Rift — Modern Luxury Wallart',1,7999,'the-obsidian-rift-modern-luxury-wallart']]},
+ {id:'f_master_bedroom',f:'f',n:'Master bedroom',note:'Golden-hour light over the pool. A channel-tufted taupe velvet king bed against a walnut wall, Jerome Buro leather nightstands with single glass pendants, a bouclé bench, and a reading corner of Looma chairs by the glazing.',sw:['oak','walnut','taupe','boucle','cognac','gold'],p:[['Jerome Buro Nightstand Bedside Table (set of 2)',1,7999,'jerome-buro-nightstand-bedside-tableset-of-2'],['The Loaf Modern Upholstered Bench — White',1,6999,'the-loaf-modern-upholstered-bench-white'],['Looma Swivel Lounge Chair (set of 2)',1,13999,'looma-lounge-chair-set-of-2'],['Lagoon Gold Nesting Coffee Table',1,5999,'lagoon-gold-nesting-coffee-table'],['Kuroda Sideboard (as dresser)',1,11999,'kuroda-sideboard'],['Serene Tides — Modern Luxury Wallart Set',1,12999,'serene-tides-modern-luxury-wall-art-copy'],['Midnight Botanica — Modern Luxury Wallart',1,7999,'midnight-botanica-modern-luxury-wallart']]},
+ {id:'f_master_bath',f:'f',n:'Master bath',note:'Calacatta walls over a Nero Marquina floor. A sculptural freestanding tub with a gold floor-mounted filler, a twin-basin floating vanity under backlit gold halo mirrors, and a walk-in rain shower.',sw:['marble','nero','walnut','gold','onyx'],p:[['Savona Vanity Console',1,9999,'savona-vanity-console'],['Galactic Halo Mirror',2,3055,'galactic-halo-mirror'],['Cube 01 — Honey Onyx Side Table',1,2999,'cube-01-honey-onyx-side-table']]},
+ {id:'f_master_closet',f:'f',n:'His & hers closet',note:'A boutique-style dressing room: walnut wardrobes behind bronze glass with lit hanging and shelving, an onyx-topped watch-and-jewellery island under glass, a full-length gold-framed mirror and a bouclé chair.',sw:['oak','walnut','onyx','gold','boucle'],p:[['Looma Swivel Lounge Chair (one of set of 2)',1,13999,'looma-lounge-chair-set-of-2']]},
+ {id:'f_family_room',f:'f',n:'Upstairs family room',note:'An intimate 4.3 m lounge for the family floor: a cognac Datum daybed, emerald club chairs around an emerald marble table, and a lit walnut library wall.',sw:['marble','walnut','cognac','emerald','gold'],p:[['Datum Chaise Daybed',1,22999,'datum-chaise-daybed'],['Sartor Olive Green Armchair (set of 2)',1,9995,'sartor-green-armchair'],['Emerald Veined Marble Coffee Table',1,8999,'emerald-veined-marble-coffee-table'],['Tide and Ember — Modern Luxury Wallart',1,9999,'tide-and-ember-modern-luxury-wallart']]},
+ {id:'f_ensuite_bedroom',f:'f',n:'Ensuite bedroom',note:'A calm guest or teen suite: midnight-blue velvet wall, bouclé headboard, a solid-walnut desk with leather executive chair, and a reading chair by the balcony doors.',sw:['oak','blue','boucle','walnut','gold'],p:[['Jerome Buro Nightstand Bedside Table (set of 2)',1,7999,'jerome-buro-nightstand-bedside-tableset-of-2'],['Tavolo Nero Solid Wood Executive Desk',1,9999,'tavolo-nero-solid-wood-executive-desk'],['The Regent Electric Recliner Executive Office Chair',1,6599,'the-regent-electric-recliner-executive-office-chair'],['Convergent Blue — Modern Luxury Wallart',1,13999,'convergent-blue-modern-luxury-wallart'],['Looma Swivel Lounge Chair (one of set of 2)',1,13999,'looma-lounge-chair-set-of-2']]},
+ {id:'b_home_theater',f:'b',n:'Home theatre',note:'A star-field ceiling over two tiers of espresso leather recliners. Acoustic felt walls between lit walnut fins, a 4 m screen, and a lit riser edge for safe movement in the dark.',sw:['walnut','nero','cognac','onyx'],p:[['Cube 01 — Honey Onyx Side Table',1,2999,'cube-01-honey-onyx-side-table']]},
+ {id:'b_games_lounge',f:'b',n:'Games lounge & bar',note:'The basement play room as a host\'s games lounge: a backlit honey-onyx bar with brass footrail and glass bottle shelves, a midnight-felt billiard table, and a lit wall of VIP\'s scale-model car frames.',sw:['onyx','walnut','blue','cognac','gold','nero'],p:[['Shift & Scale — 911 Wall Mounted Car Frame',1,2999,'shift-scale-911-wall-mounted-car-frame'],['The Orange Line — Porsche GT3 Wall Mount Car Frame',1,2999,'the-orange-line-porsche-gt3-wallmount-frame'],['The Snap-Fit Formula — AMG F1 Wall Mount Car Frame',1,2499,'studs-speed-amg-f1-wall-mount-car-frame'],['Augustus Purple — Lamborghini Wall Mount Car Frame',1,2999,'augustus-purple-lamborghini-wall-mount-car-frame'],['Tan Haven Armchair (set of 2)',1,15999,'tan-haven-armchair-set-of-2'],['Echoes in the Embers — Modern Luxury Wallart',1,5999,'echoes-in-the-embers-modern-luxury-wallart']]},
+ {id:'r_roof_terrace',f:'r',n:'Roof terrace',note:'Sunset on the upper roof: a louvred oak pergola with linear light over an L-shaped outdoor sofa and fire pit, a row of Cove loungers, olive trees in travertine planters and the Cellular Void sculpture.',sw:['oak','trav','boucle','gold'],p:[['The Cove Lounge Chair Set',3,7999,'the-cove-lounge-chair-set'],['Cellular Void Stainless Steel Sculpture — Champagne Gold',1,44999,'cellular-void-champagne-gold-stainless-steel-sculpture'],['Willow Drum Side Table/Stool — Off White',1,2255,'willow-drum-side-table-stool-off-white']]}
+];
+/* simplified massing: [x0,y0,x1,y1] in metres on the plan grid */
+const BOX={g_formal_living:[3.6,6.8,10.6,11.4],g_kitchen:[3.6,11.4,6.6,17.4],g_formal_dining:[6.6,11.4,11.2,17.4],g_grand_foyer:[6.4,17.6,9.6,23.4],g_family_living:[9.6,17.4,14.6,22.2],
+ f_ensuite_bedroom:[3.6,2.8,6.2,8.4],f_master_bath:[6.2,2.8,9.4,5.6],f_master_closet:[6.2,5.6,9.4,8.4],f_master_bedroom:[9.4,2.8,13.6,9.6],f_family_room:[3.6,11.4,6.8,15.6],
+ b_home_theater:[3.6,8,9.8,15.4],b_games_lounge:[9.8,8,16,15.4],r_roof_terrace:[5,3,15,12]};
+const OTHER={b:[[3.6,15.4,9.8,22],[9.8,15.4,14.6,22]],g:[[11.2,11.4,14.6,17.4],[11.6,22.2,15,27.6],[6.4,23.4,11.6,29]],f:[[6.8,11.4,9.8,17],[9.8,16.4,13.6,21.6],[9.8,21.6,13.6,27.6],[3.6,15.6,6.8,20]],r:[[5,12,10,16]]};
+const SLAB={b:[3,7,16.6,23],g:[3.3,6.4,15.2,30],f:[3.3,2.4,14,28],r:[4.6,2.6,15.4,16.4]};
+const POOL=[[8,0.6,17.6,3],[15.4,0.6,17.6,17]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+let cur=null,mode='photo',vr=false;
+
+/* ---------- simplified 3D floor stack (canvas, painter's order) ---------- */
+const mc=$('#mc'),mx=mc.getContext('2d');let ang=-0.62,hit=[];
+const LV={b:0,g:1,f:2,r:3};
+function drawModel(){
+ const r=devicePixelRatio||1,W=mc.clientWidth,H=mc.clientHeight;
+ mc.width=Math.round(W*r);mc.height=Math.round(H*r);mx.setTransform(r,0,0,r,0,0);
+ mx.fillStyle='#14100c';mx.fillRect(0,0,W,H);
+ const sc=Math.min(W/24,H/38),gap=H*.19,tilt=.5,ca=Math.cos(ang),sa=Math.sin(ang);
+ const P=(x,y,z,l)=>{const X=x-10,Y=y-16,rx=X*ca-Y*sa,ry=X*sa+Y*ca;return [W/2+rx*sc,H*.8+ry*sc*tilt-z*sc-l*gap,ry]};
+ hit=[];
+ const quad=(pts,fill,stroke,a)=>{mx.globalAlpha=a??1;mx.beginPath();pts.forEach((p,i)=>i?mx.lineTo(p[0],p[1]):mx.moveTo(p[0],p[1]));mx.closePath();if(fill){mx.fillStyle=fill;mx.fill()}if(stroke){mx.strokeStyle=stroke;mx.lineWidth=1;mx.stroke()}mx.globalAlpha=1};
+ const rect=(b,z,l)=>[P(b[0],b[1],z,l),P(b[2],b[1],z,l),P(b[2],b[3],z,l),P(b[0],b[3],z,l)];
+ const labels=[],flab=[];
+ for(const [f,fl] of FLOORS){
+  const l=LV[f],on=cur&&cur.f===f;
+  const s=SLAB[f];quad(rect(s,-.25,l),on?'#2e251c':'#221b15','#4a3d30');
+  if(f==='g')for(const p of POOL)quad(rect(p,-.2,l),'#2f6f80','#4f97a8',.8);
+  const boxes=[...(OTHER[f]||[]).map(b=>({b})),...R.filter(x=>x.f===f).map(x=>({b:BOX[x.id],r:x}))];
+  boxes.forEach(o=>o.d=P((o.b[0]+o.b[2])/2,(o.b[1]+o.b[3])/2,0,l)[2]);boxes.sort((a,b)=>a.d-b.d);
+  for(const o of boxes){
+   const b=o.b,sel=o.r&&cur&&o.r.id===cur.id,h=o.r?1.1:.7;
+   const fl0=rect(b,0,l);
+   quad(fl0,o.r?(sel?'#e9c98a':'#b48c52'):'#3a3027',o.r?'#f0d9a8':'#56483a');
+   const c=[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]],walls=[];
+   for(let i=0;i<4;i++){const a=c[i],e=c[(i+1)%4];const q=[P(a[0],a[1],0,l),P(e[0],e[1],0,l),P(e[0],e[1],h,l),P(a[0],a[1],h,l)];walls.push({q,d:(q[0][2]+q[1][2])/2})}
+   walls.sort((a,b)=>a.d-b.d).forEach((w,i)=>quad(w.q,o.r?(sel?'#f3dfb4':'#cdb38a'):'#4b3f33',o.r?'#f0d9a8':'#5e4f40',i<2?1:.38));
+   if(o.r){hit.push({id:o.r.id,q:fl0});if(on){const ce=P((b[0]+b[2])/2,(b[1]+b[3])/2,h+.2,l);labels.push([ce,o.r.n,sel])}}
+  }
+  const lp=P(s[0],s[3],0,l);mx.fillStyle=on?'#cfaa6c':'#8d7f6e';mx.font='500 13px Manrope,system-ui,sans-serif';
+  flab.push([fl,on,P(10,16,0,l)[1]]);
+ }
+ mx.textAlign='left';for(const [t,on,y] of flab){mx.font='500 13px Manrope,system-ui,sans-serif';const w=mx.measureText(t).width+14;mx.fillStyle=on?'#cfaa6c':'#000000a0';mx.beginPath();mx.roundRect(8,y-12,w,22,11);mx.fill();mx.fillStyle=on?'#14100c':'#cbbca8';mx.fillText(t,15,y+3)}
+ mx.textAlign='center';mx.font='500 12px Manrope,system-ui,sans-serif';
+ for(const [p,t,sel] of labels){if(W<380&&!sel)continue;const w=mx.measureText(t).width+12;mx.fillStyle=sel?'#cfaa6c':'#000000b0';mx.beginPath();mx.roundRect(p[0]-w/2,p[1]-17,w,18,9);mx.fill();mx.fillStyle=sel?'#14100c':'#efe6d8';mx.fillText(t,p[0],p[1]-4)}
+}
+const inside=(x,y,q)=>{let c=false;for(let i=0,j=3;i<4;j=i++){const a=q[i],b=q[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+let md=null;
+mc.addEventListener('pointerdown',e=>{md={x:e.clientX,a:ang,moved:false};mc.setPointerCapture(e.pointerId)});
+mc.addEventListener('pointermove',e=>{if(md){const dx=e.clientX-md.x;if(Math.abs(dx)>4)md.moved=true;ang=md.a+dx*.01;drawModel()}else{const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;mc.style.cursor=[...hit].reverse().some(h=>inside(x,y,h.q))?'pointer':'grab'}});
+mc.addEventListener('pointerup',e=>{if(md&&!md.moved){const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const h=[...hit].reverse().find(h=>inside(x,y,h.q));if(h)pick(h.id,true)}md=null});
+mc.addEventListener('pointercancel',()=>md=null);
+new ResizeObserver(drawModel).observe(mc);
+
+/* ---------- WebGL equirectangular viewer ---------- */
+const cv=$('#gl'),gl=cv.getContext('webgl',{antialias:false});
+let yaw=0,pitch=0,fov=80,tex=null,ready=false,U=null;
+if(gl){
+ const vs='attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+ const fs='precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tf,asp;'+
+ 'void main(){vec3 d=normalize(vec3(v.x*tf*asp,v.y*tf,-1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp-d.z*sp,d.z*cp+d.y*sp);'+
+ 'float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);'+
+ 'float lon=atan(d.x,-d.z);float lat=asin(clamp(d.y,-1.,1.));gl_FragColor=texture2D(t,vec2(lon/6.2831853+.5,.5-lat/3.1415927));}';
+ const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ U={yaw:gl.getUniformLocation(pr,'yaw'),pitch:gl.getUniformLocation(pr,'pitch'),tf:gl.getUniformLocation(pr,'tf'),asp:gl.getUniformLocation(pr,'asp')};
+}
+function draw(){
+ if(!gl||!ready||cv.hidden)return;
+ const r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+ gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ const views=vr?[[0,cv.width/2],[cv.width/2,cv.width/2]]:[[0,cv.width]];
+ for(const [x,w] of views){gl.viewport(x,0,w,cv.height);gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pitch,pitch);
+  gl.uniform1f(U.tf,Math.tan((vr?90:fov)*Math.PI/360));gl.uniform1f(U.asp,w/cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+}
+new ResizeObserver(draw).observe(cv);
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId);$('#hint').style.opacity=0});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const k=(fov/cv.clientHeight)*Math.PI/180*(vr?1.6:1);
+ yaw=drag.yaw+(e.clientX-drag.x)*k;pitch=Math.max(-1.45,Math.min(1.45,drag.pitch+(e.clientY-drag.y)*k));draw()});
+const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(35,Math.min(100,fov+e.deltaY*0.05));draw()},{passive:false});
+let pinch=0;cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)fov=Math.max(35,Math.min(100,fov-(d-pinch)*0.15));pinch=d;draw()}},{passive:true});
+cv.addEventListener('touchend',()=>pinch=0);
+document.addEventListener('keydown',e=>{if(mode!=='360')return;
+ if(e.key==='ArrowLeft'){yaw+=.08;draw()}else if(e.key==='ArrowRight'){yaw-=.08;draw()}
+ else if(e.key==='ArrowUp'){pitch=Math.min(1.45,pitch+.06);draw()}else if(e.key==='ArrowDown'){pitch=Math.max(-1.45,pitch-.06);draw()}});
+function loadPano(id){
+ ready=false;$('#load').hidden=false;$('#load').textContent='Loading 360° view…';
+ const im=new Image();
+ im.onload=()=>{if(cur.id!==id)return;if(!tex)tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);ready=true;$('#load').hidden=true;yaw=0;pitch=0;draw()};
+ im.onerror=()=>{$('#load').textContent='This 360° view could not load — try Photo.'};
+ im.src='renders/'+id+'_pano.jpg';
+}
+function show(){
+ const st=$('#still');
+ $('#b360').setAttribute('aria-pressed',mode==='360');$('#bphoto').setAttribute('aria-pressed',mode==='photo');$('#bvr').setAttribute('aria-pressed',vr);
+ $('#stage').classList.toggle('vrsplit',vr&&mode==='360');
+ if(mode==='photo'||!gl){cv.hidden=true;st.hidden=false;$('#hint').hidden=true;$('#load').hidden=true;st.src='renders/'+cur.id+'_still.jpg';st.alt=cur.n+' — rendered view'}
+ else{cv.hidden=false;st.hidden=true;$('#hint').hidden=false;if(!ready||cv.dataset.id!==cur.id){cv.dataset.id=cur.id;loadPano(cur.id)}else draw()}
+}
+function pick(id,push){
+ cur=R.find(r=>r.id===id)||R[0];
+ const fl=FLOORS.find(f=>f[0]===cur.f)[1];
+ $('#floors').innerHTML=FLOORS.map(f=>`<button data-f="${f[0]}" aria-pressed="${f[0]===cur.f}">${f[1]}</button>`).join('');
+ $('#chips').innerHTML=R.filter(r=>r.f===cur.f).map(r=>`<button data-r="${r.id}" aria-pressed="${r.id===cur.id}">${esc(r.n)}</button>`).join('');
+ $('#where').textContent=fl;$('#rname').textContent=cur.n;$('#rnote').textContent=cur.note;
+ $('#sw').innerHTML=cur.sw.map(k=>`<span><i style="background:${SW[k][1]}"></i>${SW[k][0]}</span>`).join('');
+ let tot=0;
+ $('#cards').innerHTML=cur.p.map(([n,q,pr,h])=>{tot+=q*pr;return `<article class="card"><img src="shop/${h}.jpg" alt="${esc(n)} — VIP Home Gallery product photo" loading="lazy"><div><h3>${esc(n)}</h3><p><span>${q>1?q+' × AED '+fmt(pr):'Qty 1'}</span><b>AED ${fmt(q*pr)}</b></p><a href="https://www.viphomegallery.ae/products/${h}" target="_blank" rel="noopener">View at VIP Home Gallery</a></div></article>`}).join('');
+ $('#total').textContent='AED '+fmt(tot);
+ if(push)history.replaceState(null,'','#'+cur.id.replace(/_/g,'-'));
+ drawModel();show();
+}
+$('#floors').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(R.find(r=>r.f===b.dataset.f).id,true)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.r,true)});
+$('#b360').onclick=()=>{mode='360';show()};
+$('#bphoto').onclick=()=>{mode='photo';vr=false;show()};
+$('#bvr').onclick=()=>{vr=!vr;mode='360';show();if(vr){const s=$('#stage');try{s.requestFullscreen().catch(()=>{})}catch(e){}}};
+$('#bfs').onclick=()=>{const s=$('#stage');try{document.fullscreenElement?document.exitFullscreen():s.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>setTimeout(draw,50));
+const fromHash=()=>{const h=location.hash.slice(1).replace(/-/g,'_');pick(R.some(r=>r.id===h)?h:'g_formal_living',false)};
+window.addEventListener('hashchange',fromHash);
+if(!gl)mode='photo';
+fromHash();
+}
+</script>
+</body>
+</html>
